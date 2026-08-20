@@ -1,0 +1,1 @@
+{"dataset_doc_uuid": "dsid_jira_track", "title_field_name": "title", "content_field_names": ["body"], "title": "PROJ-1 Phoenix launch tracker", "body": "Jira ticket PROJ-1. Project Phoenix is on track for the original kernel freeze date.", "author": "Mateo Alvarez", "author_email": "mateo.alvarez@redwoodinference.com", "created_at": "2026-03-10"}

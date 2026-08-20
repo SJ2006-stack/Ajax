@@ -1,0 +1,8 @@
+departments:
+  Engineering:
+    - name: "Ava Chen"
+      title: "Chief Technology Officer"
+      email: "ava.chen@redwoodinference.com"
+    - name: "Mateo Alvarez"
+      title: "VP Engineering"
+      email: "mateo.alvarez@redwoodinference.com"

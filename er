@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+# Local launcher: pyenv 3.12 + PYTHONPATH, default model qwen2.5:3b.
+# Works from enterpriserag/ (`./er`) or the cool repo root (`enterpriserag/er`).
+set -euo pipefail
+ROOT="$(cd "$(dirname "$0")" && pwd)"
+if [[ ! -d "$ROOT/src/enterpriserag" && -d "$ROOT/enterpriserag/src/enterpriserag" ]]; then
+  ROOT="$ROOT/enterpriserag"
+fi
+export PYTHONPATH="$ROOT/src${PYTHONPATH:+:$PYTHONPATH}"
+export OLLAMA_MODEL="${OLLAMA_MODEL:-qwen2.5:3b}"
+PY="${ENTERPRISERAG_PYTHON:-$HOME/.pyenv/versions/3.12.10/bin/python3}"
+if [[ ! -x "$PY" ]]; then
+  PY="$(command -v python3)"
+fi
+cd "$ROOT"
+exec "$PY" -m enterpriserag "$@"

@@ -1,0 +1,14 @@
+[
+  {
+    "name": "Sam Patel",
+    "role": "CTO",
+    "company": "TechCorp",
+    "id": "CUST-0001"
+  },
+  {
+    "name": "Alex Kim",
+    "role": "VP Engineering",
+    "company": "BlueWave",
+    "id": "CUST-0002"
+  }
+]

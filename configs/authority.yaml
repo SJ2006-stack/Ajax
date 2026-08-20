@@ -1,0 +1,13 @@
+# Higher rank wins conflict adjudication.
+ranks:
+  confluence: 90
+  jira: 80
+  linear: 70
+  github: 60
+  url: 55
+  google_drive: 50
+  fireflies: 40
+  hubspot: 30
+  gmail: 20
+  slack: 10
+default: 1

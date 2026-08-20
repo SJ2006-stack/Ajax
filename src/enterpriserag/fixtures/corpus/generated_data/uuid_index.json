@@ -1,0 +1,7 @@
+{
+  "dsid_upload": "confluence/upload-limits.json",
+  "dsid_slack_delay": "slack/eng/phoenix-delay.json",
+  "dsid_jira_track": "jira/PROJ-1.json",
+  "dsid_linear_ticket": "linear/engineering/PROJ-2.json",
+  "dsid_wiki": "confluence/phoenix-wiki.json"
+}

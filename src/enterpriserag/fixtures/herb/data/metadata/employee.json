@@ -1,0 +1,16 @@
+{
+  "eid_aaa111": {
+    "employee_id": "eid_aaa111",
+    "name": "Jordan Lee",
+    "role": "Staff Engineer",
+    "location": "San Francisco",
+    "org": "slack"
+  },
+  "eid_bbb222": {
+    "employee_id": "eid_bbb222",
+    "name": "Riley Chen",
+    "role": "Product Manager",
+    "location": "San Francisco",
+    "org": "slack"
+  }
+}
