@@ -33,6 +33,8 @@ OLLAMA_MAX_TOKENS = int(os.environ.get("OLLAMA_MAX_TOKENS", "600"))
 OLLAMA_NUM_THREAD = int(os.environ.get("OLLAMA_NUM_THREAD", "4"))
 OLLAMA_NUM_CTX = int(os.environ.get("OLLAMA_NUM_CTX", "4096"))
 OLLAMA_KEEP_ALIVE = os.environ.get("OLLAMA_KEEP_ALIVE", "-1")
+EXTRACTIVE_MODEL = "extractive"
+_EXTRACTIVE_ALIASES = frozenset({EXTRACTIVE_MODEL, "offline", "stub"})
 
 
 class CloudLlmError(RuntimeError):
@@ -57,7 +59,8 @@ class OllamaLlm:
         if OpenAI is None:
             raise CloudLlmError(
                 "Ollama is configured, but the OpenAI-compatible Python client is missing. "
-                "Run: python3 -m pip install 'enterpriserag[llm]'"
+                "Run: python3 -m pip install 'enterpriserag[llm]'. "
+                "For a no-network score, use --model extractive or bench quickstart."
             )
         self._client = OpenAI(
             api_key="ollama",
@@ -90,6 +93,25 @@ class OllamaLlm:
             ) from exc
         content = response.choices[0].message.content
         return content or ""
+
+    def embed(self, texts: Sequence[str]) -> list[list[float]]:
+        return HashEmbedder().embed(texts)
+
+
+@dataclass
+class ExtractiveLlm:
+    """Network-free generator used by the offline quickstart and CI.
+
+    Empty completions make the planner fall back to heuristics and make the
+    synthesizer return retrieved evidence sentences. Scoring stays local and
+    deterministic. This is a baseline system under test, not a leaderboard model.
+    """
+
+    model: str = EXTRACTIVE_MODEL
+
+    def complete(self, system: str, user: str) -> str:
+        del system, user
+        return ""
 
     def embed(self, texts: Sequence[str]) -> list[list[float]]:
         return HashEmbedder().embed(texts)
@@ -163,12 +185,19 @@ def gemini_model_list(preferred: str | None = None) -> tuple[str, ...]:
 
 
 def resolved_model(model: str | None = None) -> str:
-    chosen = (model or os.environ.get("OLLAMA_MODEL", "") or OLLAMA_DEFAULT_MODEL).strip()
+    env_backend = os.environ.get("ENTERPRISERAG_LLM", "").strip()
+    chosen = (model or env_backend or os.environ.get("OLLAMA_MODEL", "") or OLLAMA_DEFAULT_MODEL).strip()
     return chosen or OLLAMA_DEFAULT_MODEL
+
+
+def is_extractive_model(model: str | None = None) -> bool:
+    return resolved_model(model).lower() in _EXTRACTIVE_ALIASES
 
 
 def make_llm(model: str | None = None) -> LlmClient:
     chosen = resolved_model(model)
+    if chosen.lower() in _EXTRACTIVE_ALIASES:
+        return ExtractiveLlm(model=EXTRACTIVE_MODEL)
     os.environ["OLLAMA_MODEL"] = chosen
     return OllamaLlm(model=chosen)
 

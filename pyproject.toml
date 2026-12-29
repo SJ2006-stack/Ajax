@@ -1,7 +1,7 @@
 [project]
 name = "enterpriserag"
 version = "0.1.0"
-description = "Enterprise RAG layers on HydraDB for EnterpriseRAG-Bench and Salesforce HERB."
+description = "Deterministic local evaluation harness for enterprise RAG systems on EnterpriseRAG-Bench and Salesforce HERB."
 requires-python = ">=3.11"
 license = { text = "Apache-2.0" }
 dependencies = [

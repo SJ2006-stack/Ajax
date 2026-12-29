@@ -4,6 +4,7 @@
 .data-herb/
 .data-herb-full/
 .data-second-pass/
+.data-quickstart/
 .benches/
 erb-*-answers.jsonl
 erb-*-answers.jsonl.score.json
