@@ -22,6 +22,7 @@ from enterpriserag.llm import (
     OLLAMA_BASE_URL,
     OLLAMA_NUM_CTX,
     OLLAMA_NUM_THREAD,
+    is_extractive_model,
     make_llm,
     resolved_model,
 )
@@ -507,6 +508,12 @@ def _print_llm_banner(args) -> None:
     model = resolved_model(getattr(args, "model", None))
     workers = getattr(args, "workers", None)
     worker_label = workers if workers is not None else 1
+    if is_extractive_model(model):
+        print(
+            f"local LLM: extractive (no network; heuristic plan + evidence sentences; workers={worker_label})",
+            flush=True,
+        )
+        return
     print(
         f"local LLM: {model} @ {OLLAMA_BASE_URL} "
         f"(num_thread={OLLAMA_NUM_THREAD} num_ctx={OLLAMA_NUM_CTX} workers={worker_label})",
@@ -561,6 +568,9 @@ def _publish_run(
     elapsed_s: float | None = None,
     mode: str | None = None,
 ) -> None:
+    if getattr(args, "no_record", False):
+        print("run log: skipped (--no-record)")
+        return
     flags = flags_from_args(args)
     if mode is not None:
         flags["mode"] = mode
@@ -737,6 +747,29 @@ def _print_herb_banner(corpus: Path, product: str | None, count: int) -> None:
             "all 30 products; pass --product ActionGenie to run one product from this corpus",
             flush=True,
         )
+
+
+def cmd_bench_quickstart(args) -> int:
+    """Fresh-clone path: fixture ingest, extractive answers, local score, no run-log write."""
+    args.smoke = True
+    args.full = False
+    args.skip_ingest = False
+    args.official = False
+    args.limit = None
+    args.sample_per_category = None
+    args.workers = getattr(args, "workers", None)
+    args.ablation = getattr(args, "ablation", None) or AblationMode.COMBINED.value
+    args.bge = False
+    args.note = getattr(args, "note", "") or "quickstart extractive fixture"
+    args.model = "extractive"
+    args.no_record = True
+    if not getattr(args, "out", ""):
+        args.out = str(Path(".data-quickstart") / "erb-smoke-answers.jsonl")
+    if getattr(args, "data_dir", ".data") == ".data":
+        args.data_dir = ".data-quickstart"
+    print("quickstart: bundled ERB fixture, extractive generator, local deterministic score")
+    print("this run is not appended to benchmark-runs.jsonl")
+    return cmd_bench_erb(args)
 
 
 def cmd_bench_setup(args) -> int:
@@ -974,6 +1007,19 @@ def register_bench(sub, common) -> None:
     )
     setup.set_defaults(func=cmd_bench_setup)
 
+    quickstart = inner.add_parser(
+        "quickstart",
+        parents=[common],
+        help="Install check: ingest the ERB fixture, answer with the extractive baseline, print a local score",
+    )
+    quickstart.add_argument("--out", default="")
+    quickstart.add_argument(
+        "--ablation",
+        choices=ABLATION_CHOICES,
+        default=AblationMode.COMBINED.value,
+    )
+    quickstart.set_defaults(func=cmd_bench_quickstart, no_record=True, smoke=True, bge=False)
+
     erb = inner.add_parser(
         "erb",
         parents=[common],
@@ -1011,6 +1057,11 @@ def register_bench(sub, common) -> None:
     )
     erb.add_argument("--official", action="store_true", help="Also run Onyx metrics_based_eval (needs harness + LLM key)")
     erb.add_argument("--note", default="", help="Stored on this run in benchmark-runs.jsonl / benchmark.md")
+    erb.add_argument(
+        "--no-record",
+        action="store_true",
+        help="Print the score without appending benchmark-runs.jsonl or rewriting benchmark.md",
+    )
     erb.set_defaults(func=cmd_bench_erb)
 
     herb = inner.add_parser(
@@ -1053,6 +1104,11 @@ def register_bench(sub, common) -> None:
         help="Also run Salesforce evaluate.py, judged by local Ollama (qwen2.5:3b by default)",
     )
     herb.add_argument("--note", default="", help="Stored on this run in benchmark-runs.jsonl / benchmark.md")
+    herb.add_argument(
+        "--no-record",
+        action="store_true",
+        help="Print the score without appending benchmark-runs.jsonl or rewriting benchmark.md",
+    )
     herb.set_defaults(func=cmd_bench_herb)
 
     score = inner.add_parser("score", help="Score an existing answers file locally")
@@ -1061,6 +1117,11 @@ def register_bench(sub, common) -> None:
     score.add_argument("--questions", default="")
     score.add_argument("--out", default="")
     score.add_argument("--note", default="", help="Stored on this run in benchmark-runs.jsonl / benchmark.md")
+    score.add_argument(
+        "--no-record",
+        action="store_true",
+        help="Print the score without appending benchmark-runs.jsonl or rewriting benchmark.md",
+    )
     score.set_defaults(func=cmd_bench_score)
 
     history = inner.add_parser(

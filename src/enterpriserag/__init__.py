@@ -1,4 +1,4 @@
-"""Enterprise RAG layers on HydraDB."""
+"""Enterprise RAG evaluation harness with deterministic local scoring."""
 
 from enterpriserag.pipeline import AnswerRow, answer_question
 from enterpriserag.schema import Intent

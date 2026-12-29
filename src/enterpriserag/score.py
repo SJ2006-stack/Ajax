@@ -416,5 +416,5 @@ def format_score_report(report: ScoreReport) -> str:
             if category.mean_latency_ms is not None:
                 details.append(f"latency={category.mean_latency_ms:.1f}ms")
             lines.append(f"    {category.question_type} ({category.questions}): " + " ".join(details))
-    lines.append("  (local proxy — official LLM judge is --official)")
+    lines.append("  (local proxy; official LLM judge is --official)")
     return "\n".join(lines)

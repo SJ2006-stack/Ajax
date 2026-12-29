@@ -189,7 +189,7 @@ def _common_flags() -> argparse.ArgumentParser:
     common.add_argument(
         "--model",
         default=os.environ.get("OLLAMA_MODEL", "qwen2.5:3b"),
-        help="Local Ollama model tag (default: qwen2.5:3b)",
+        help="Local Ollama model tag (default: qwen2.5:3b). Pass extractive for the offline baseline.",
     )
     return common
 
